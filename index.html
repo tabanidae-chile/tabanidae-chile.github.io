@@ -2733,7 +2733,7 @@ function evidenceFilters(keys = Object.keys(labels)) {
 
 function documentFilters(rows, species = false) {
   const getRef = species ? speciesSourceId : row => row.ref;
-  const refs = [...new Set(rows.map(getRef).filter(Boolean))].sort((a,b) =>
+  const refs = [...new Set(rows.map(getRef).filter(id => Object.hasOwn(citationMeta,id)))].sort((a,b) =>
     collator.compare(citationMeta[a].authors[0] || '',citationMeta[b].authors[0] || '') || collator.compare(a,b));
   return [...evidenceFilters(), {
     key:'country', label:'País', options:[['','Todos los países'],['cl','Chile'],['otros','Otros países'],['sin','País no indicado']],
@@ -3570,17 +3570,21 @@ function mountFigures(id,rows,{taxon,search}) {
 }
 
 function globalEvidence(figuresOnly, incidencesOnly = false) {
+  if (figuresOnly) {
+    return heading('Índice de figuras y láminas',
+      'Consulta las figuras, paneles, láminas, mapas y tablas de la revisión por publicación o estructura.',
+      'Bibliografía') + bibliographyTabs('figuras') +
+      mountFigures('global-figures',db.figuras,{search:'Figura, publicación, estructura o código'});
+  }
   const rows = (incidencesOnly ? evidence.filter(row => row.hoja === 'incidencias') : evidence).map(row =>
     row.hoja === 'incidencias' ? {...row,busqueda:[row.tipo,row.detalle,row.accion,row.decision,row.taxonLiteral,apaLabel(row.ref),
       ...incidenceTaxa(row).map(id => taxonById[id]?.nombre)].join(' ')} : row);
   const filters = [...documentFilters(rows),...incidenceFilters(db.incidencias)
     .map(filter => ({...filter,match:(row,value) => row.hoja === 'incidencias' && filter.match(row,value)}))];
-  return heading(figuresOnly ? 'Índice de figuras y láminas' : 'Todas las evidencias documentales',
-    figuresOnly ? 'Consulta las figuras, paneles, láminas, mapas y tablas de la revisión por publicación o estructura.' :
-      'Busca registros por nombre literal, publicación, código o localidad. Cada ficha conserva su procedencia.',
-    'Bibliografía') + bibliographyTabs(figuresOnly ? 'figuras' : 'evidencias') +
-    (figuresOnly ? mountFigures('global-figures',db.figuras,{search:'Figura, publicación, estructura o código'}) :
-      mountList('global-evidence',rows,row => row.hoja === 'incidencias' ? incidenceCard(row) : recordCard(row),{filters,grid:'evidence-cards'}));
+  return heading('Todas las evidencias documentales',
+    'Busca registros por nombre literal, publicación, código o localidad. Cada ficha conserva su procedencia.',
+    'Bibliografía') + bibliographyTabs('evidencias') +
+    mountList('global-evidence',rows,row => row.hoja === 'incidencias' ? incidenceCard(row) : recordCard(row),{filters,grid:'evidence-cards'});
 }
 
 const morphologyGroups = [
