@@ -2313,15 +2313,25 @@ const citationMeta = Object.fromEntries(db.publicaciones.map(p => {
   }];
 }));
 
+const closedLegacyIncidences = new Set(["INC-L175-001","INC-L176-001","INC-L177-001","INC-L186-001","INC-L187-001","INC-L188-001","INC-L189-001","INC-L190-001","INC-L191-001","INC-L192-001","INC-L193-001","INC-L207-01","INC-L207-02","INC-L207-03","QC-L209-C441","QC-L212-C441","QC-L213-B13","QC-L214-B14","QC-L243-DIST-B1","QC-L244-DIST-B2","QC-L245-DIST-B3","QC-L246-DIST-B3B","QC-L247-HOMOLOG-EXC","QC-L248-HOJA2-CIERRE"]);
+function incidenceNeedsAttention(row) {
+  if (row.hoja !== 'incidencias') return false;
+  const status = norm(row.estadoDiscrepancia);
+  if (/^(?:resuelt[oa]|cerrad[oa]|corregid[oa]|implementad[oa]|aplicad[oa])\b/.test(status)) return false;
+  if (closedLegacyIncidences.has(row.id)) return false;
+  if (/^resuelt[oa]\b/.test(norm(row.decision)) || /^resuelt[oa]\b/.test(norm(row.accion))) return false;
+  return true;
+}
+
 function qualityDot(reasons, context) {
-  const label = context + (reasons.length ? ': ' + reasons.join(' · ') : ': sin incidencias registradas en la revisión.');
+  const label = context + (reasons.length ? ': ' + reasons.join(' · ') : ': sin incidencias pendientes de revisión.');
   return `<span class="quality-dot quality-dot--${reasons.length ? 'issue' : 'clear'}" role="img" aria-label="${escape(label)}" title="${escape(label)}"></span>`;
 }
 
 function reviewLegend() {
   return `<div class="quality-legend" aria-label="Leyenda de incidencias documentales">
-    <span class="quality-legend-item"><span class="quality-dot quality-dot--issue" aria-hidden="true"></span>Con observaciones, discrepancias o revisión pendiente</span>
-    <span class="quality-legend-item"><span class="quality-dot quality-dot--clear" aria-hidden="true"></span>Sin incidencias registradas</span>
+    <span class="quality-legend-item"><span class="quality-dot quality-dot--issue" aria-hidden="true"></span>Con incidencias pendientes de revisión</span>
+    <span class="quality-legend-item"><span class="quality-dot quality-dot--clear" aria-hidden="true"></span>Sin incidencias pendientes</span>
     <span class="quality-legend-detail">Indicadores basados en los datos de la revisión. Pasa el cursor sobre cada punto para conocer el motivo.</span></div>`;
 }
 
@@ -2992,7 +3002,7 @@ function speciesDetail(t, panel) {
       r => recordCard(r,true,true), {pageSize:12,search:'Buscar un nombre o tratamiento',filters:[recordedNameFilter(t,treatments)]}));
   }
   const chile = geos.filter(row => norm(row.pais) === 'chile');
-  const issues = entries.filter(row => row.hoja === 'incidencias').length;
+  const issues = entries.filter(incidenceNeedsAttention).length;
   const stats = [[chile.length,'Menciones geográficas para Chile'],
     [chile.filter(row => norm(row.nivel).startsWith('primaria')).length,'Menciones marcadas como fuente primaria para Chile'],
     [relatedRefs.length,'Publicaciones sobre la especie']];
@@ -3000,7 +3010,7 @@ function speciesDetail(t, panel) {
     <div class="crumb">${anchor('Inicio',href('inicio'))} <span class="inline-sep">›</span> ${anchor('Especies',href('especies'))} <span class="inline-sep">›</span> <em>${escape(t.nombre)}</em></div>
     <h1><em>${escape(t.nombre)}</em></h1><div class="authority">${authorLink(t)}</div>
     <div class="hero-tags">${pill(t.subfamilia)}${pill(t.aceptado ? 'Chile documentado' : 'Otro estado en el catálogo',t.aceptado ? '' : 'amber')}
-    ${issues ? pill(num(issues) + ' incidencias registradas','amber') : ''}</div>
+    ${issues ? pill(num(issues) + (issues === 1 ? ' incidencia pendiente' : ' incidencias pendientes'),'amber') : ''}</div>
     </div><div class="species-hero-stats" aria-label="Indicadores documentales de la especie">
     ${stats.map(([n,label]) => `<div class="species-hero-stat"><strong>${num(n)}</strong><span>${label}</span></div>`).join('')}</div></div>`;
   return identity + tabbar + `<div class="detail-grid detail-grid--species"><div>${body}</div></div>`;
@@ -3314,10 +3324,8 @@ function sourceCard(p) {
   const driveCopy = p.enlaces.find(link =>
     /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+(?:[/?#]|$)/i.test(link)) || (location.protocol === 'file:' ? p.copiaLocal : '');
   const reasons = [];
-  const issues = rows.filter(row => row.hoja === 'incidencias').length;
-  if (issues) reasons.push(num(issues) + ' incidencias en la matriz');
-  if (avail !== 'Disponible' || /parcial/i.test(p.estadoGeneral || '')) reasons.push(p.estadoGeneral || 'Disponibilidad por confirmar');
-  if (p.entradas.length > 1) reasons.push('Varias filas del inventario bajo el mismo código');
+  const issues = rows.filter(incidenceNeedsAttention).length;
+  if (issues) reasons.push(num(issues) + (issues === 1 ? ' incidencia pendiente' : ' incidencias pendientes'));
   const volume = clean(p.volumen).match(/^\d[\dA-Za-z .–-]*$/) ? ' · vol. ' + escape(p.volumen) : '';
   const pageRange = /\d/.test(clean(p.paginas)) ? ' · ' + (/^p[.pá]|\bpp\.?$/i.test(clean(p.paginas)) ? '' : 'pp. ') + escape(p.paginas) : '';
   const doi = clean(p.doi).match(/^(?:https?:\/\/(?:dx\.)?doi\.org\/)?(10\.\d{4,9}\/[^\s]+)$/i)?.[1];
