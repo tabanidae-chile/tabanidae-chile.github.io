@@ -1341,21 +1341,36 @@ articleDialog.querySelector('a[href="#/cuenta"]').addEventListener('click',() =>
 
 let articleSession = {userId:'', links:new Map(), pending:null, ready:false};
 function resetArticleSession(userId='') {
-  articleSession={userId,links:new Map(),pending:null,ready:false};
+  articleSession={userId,links:new Map(),pending:null,ready:false,checked:false};
 }
-function prepareArticleAccess() {
+function prepareArticleAccess(requestAccess=false) {
   const {userId,client}=accountStatus;
   if(!userId || !client) return Promise.resolve(false);
   if(articleSession.userId!==userId) resetArticleSession(userId);
   const current=articleSession;
   if(current.ready) return Promise.resolve(true);
-  if(current.pending) return current.pending;
+  if(current.pending) return requestAccess
+    ? current.pending.then(ok=>ok || (articleSession===current && prepareArticleAccess(true)))
+    : current.pending;
+  if(current.checked && !requestAccess) return Promise.resolve(false);
+  current.checked=true;
   current.pending=(async()=>{
     try {
+      let data;
+      if(!requestAccess){
+        const result=await client.rpc('enlaces_drive_sesion');
+        if(result.error) throw result.error;
+        data=result.data;
+        if(!data?.length) return false;
+      }
+      if(articleSession!==current || accountStatus.userId!==userId) return false;
       const {data:permission,error:permissionError}=await client.functions.invoke('conceder-acceso-drive',{body:{}});
       if(permissionError || !permission?.granted) throw new Error('Permiso no confirmado');
-      const {data,error}=await client.rpc('enlaces_drive_sesion');
-      if(error) throw error;
+      if(requestAccess){
+        const result=await client.rpc('enlaces_drive_sesion');
+        if(result.error) throw result.error;
+        data=result.data;
+      }
       const entries=await Promise.all((data||[]).map(async ({publicacion,urls})=>{
         const publication=pubById[publicacion];
         if(!publication?.copiaDrive) return [publicacion,''];
@@ -1412,7 +1427,7 @@ function openArticleCopy(button) {
     return;
   }
   button.disabled=true;
-  void prepareArticleAccess().then(ok=>{
+  void prepareArticleAccess(true).then(ok=>{
     if(!button.isConnected) return;
     button.disabled=false;
     if(ok && articleSession.links.has(button.dataset.copyArticle))
@@ -1521,7 +1536,7 @@ async function handleAccountAction(action) {
       accountStatus.message = 'Sesión cerrada.';
     }
     if (action === 'access' && accountStatus.email) {
-      if (!await prepareArticleAccess()) throw new Error('Drive no confirmó el permiso');
+      if (!await prepareArticleAccess(true)) throw new Error('Drive no confirmó el permiso');
       accountStatus.message = 'Acceso de lectura concedido. Ya puedes abrir las copias en Drive.';
     }
   } catch {
