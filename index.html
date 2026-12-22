@@ -1178,7 +1178,60 @@ button.stat-bar{width:100%;background:transparent;border:0;text-align:left;color
  .key-heading-with-ranks{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 14px;padding-inline-end:2.5rem}
 .key-current-ranks{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
 </style>
-</head>
+
+<style>
+#species-index[hidden]{display:none!important}
+.tax-gallery-subfamily{margin:22px 0 28px;border:1px solid #c7d9cc;border-radius:16px;overflow:hidden;background:#fff}
+.tax-gallery-subfamily>h2{margin:0;background:#204f45;color:white;padding:15px 22px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:24px}
+.tax-gallery-subfamily>h2 span,.tax-gallery-tribe>h3 span,.tax-gallery-genus>h4 span{font-family:system-ui,sans-serif;font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.08em;opacity:.82}
+.tax-gallery-subfamily>h2 small{margin-left:auto;font-family:system-ui,sans-serif;font-weight:500;font-size:13px}
+.tax-gallery-tribe{padding:18px 20px 20px;border-top:1px solid #dce6df}
+.tax-gallery-tribe>h3{margin:0 0 12px;border-left:4px solid #83a85b;background:#edf4e9;padding:9px 13px;color:#264f42;font-size:19px}
+.tax-gallery-genera{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.tax-gallery-genus{border:1px solid #d9e2d9;border-radius:10px;background:#f8faf6;padding:10px;min-width:0;max-width:100%}
+.tax-gallery-genus>h4{margin:0 0 9px;padding:4px 5px;color:#245344;font-size:17px}
+.tax-gallery-grid{display:flex;flex-wrap:wrap;gap:9px}
+.tax-gallery-card{width:144px;min-width:0;border:1px solid #e2e8e1;border-radius:8px;overflow:hidden;background:#fff;text-align:center;padding-bottom:8px}
+.tax-gallery-photo{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#fff;border-bottom:1px solid #e6ebe5;overflow:hidden}
+.tax-gallery-photo img{width:100%;height:100%;object-fit:contain;display:block;padding:5px;transition:transform .16s ease}
+.tax-gallery-photo:hover img{transform:scale(1.04)}
+.tax-gallery-card h4{font-size:14px;line-height:1.3;margin:8px 5px 3px;font-weight:500;overflow-wrap:anywhere}
+.tax-gallery-card p{font-size:11px;color:#566c62;line-height:1.35;margin:0 6px}
+.tax-gallery-missing{font:12px system-ui;color:#7a8e83;text-align:center;padding:12px;background:#f2f5ef;width:100%;height:100%;display:grid;place-items:center}
+@media(max-width:600px){.tax-gallery-subfamily>h2{font-size:20px;padding:12px}.tax-gallery-tribe{padding:12px}.tax-gallery-genus{padding:8px;width:100%}.tax-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tax-gallery-card{width:auto}.tax-gallery-subfamily>h2 small{margin-left:0}}
+</style><style>
+.species-compare-entry{display:flex;justify-content:flex-end;margin:0 0 14px}
+.detail-hero--species:has(.species-hero-cover){grid-template-columns:minmax(0,1fr) minmax(240px,31%)}
+.detail-hero--species:not(:has(.species-hero-cover)){grid-template-columns:1fr}
+.species-hero-cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:220px;max-height:340px;padding:12px;background:#fff;border:1px solid #d2e1d6;border-radius:14px;overflow:hidden}
+.species-hero-cover img{width:100%;height:100%;max-height:310px;object-fit:contain}
+.species-cover-edit{position:absolute;bottom:8px;right:8px;background:#fff}
+.species-compare-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.species-compare-controls label{display:grid;gap:6px;font-weight:600;color:var(--pine)}
+.species-compare-controls select{width:100%;min-width:0}
+.species-compare-scroll{overflow-x:auto;border:1px solid #d8e4db;border-radius:12px;background:white}
+.species-compare-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.species-compare-table th:first-child{width:122px;background:#edf4ed;text-align:left}
+.species-compare-table th,.species-compare-table td{border:1px solid #e1e9e1;vertical-align:top;padding:15px;min-width:200px;overflow-wrap:anywhere}
+.species-compare-table thead th{background:#f7faf6;text-align:center}
+.species-compare-table thead .small{display:block;margin-top:6px}
+.species-compare-cover{display:block;width:100%;height:130px;object-fit:contain;margin-bottom:10px}
+.species-compare-table td p{line-height:1.55;margin:0 0 12px}
+.species-compare-figures{display:grid;gap:12px}
+.species-compare-figures .image-frame{height:160px;aspect-ratio:auto}
+@media(max-width:800px){.detail-hero--species:has(.species-hero-cover){grid-template-columns:1fr}.species-compare-table{min-width:780px}}
+</style><style>
+#taxon-view .species-compare-filter{align-self:center;min-height:41px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.species-compare-figures{--compare-item-height:220px;--compare-gap:12px;display:grid;grid-auto-rows:var(--compare-item-height);gap:var(--compare-gap);max-height:calc(var(--compare-item-height) + var(--compare-item-height) + var(--compare-item-height) + var(--compare-gap) + var(--compare-gap));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding:0 5px 0 0;user-select:none;align-content:start}
+.species-compare-figures .compare-figure{min-height:0;height:var(--compare-item-height);border:1px solid #dfe7df;border-radius:8px;overflow:hidden;padding:6px;background:white;box-sizing:border-box}
+.species-compare-figures .image-frame{height:151px;min-height:0;aspect-ratio:auto;cursor:grab}
+.species-compare-figures .figure-zoom{width:100%;height:100%;cursor:grab}
+.species-compare-figures .image-frame img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.species-compare-figures .image-caption{margin:3px 0 2px;font-size:11px;line-height:1.2}
+.species-compare-figures .compare-figure>p{font-size:11px;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.species-compare-figures.is-dragging,.species-compare-figures.is-dragging .figure-zoom{cursor:grabbing}
+@media(max-width:600px){#taxon-view .species-compare-filter{flex:1 1 100%}}
+</style></head>
 <body>
   <a class="skip" href="#app">Saltar al contenido</a>
   <div class="topstrip"><div class="container"><span>CATÁLOGO TAXONÓMICO Y DOCUMENTAL · CHILE</span><span>EDICIÓN DOCUMENTAL · DIC 2026</span></div></div>
@@ -1774,6 +1827,7 @@ function applyFigureOverrides(rows) {
     if (!['figure','key'].includes(row.target_type) || !row.target_id || !row.slot_key || !row.storage_path) continue;
     const key = figureOverrideKey(row.target_type,row.target_id,row.slot_key);
     figureOverrides.set(key,row);
+    if (row.target_type === 'figure' && /^FIG-TAX-\d+$/.test(row.target_id) && row.slot_key === 'new-cover') continue;
     const collection = row.target_type === 'key' ? registry.claves : registry.imagenes;
     const list = collection[row.target_id] ||= [];
     const image = list.find(item => (item.assetSlot || item.ruta) === row.slot_key);
@@ -2506,7 +2560,7 @@ function renderHome() {
   </div>`;
 }
 
-const speciesOrders = [['nombre','Nombre científico A–Z'],['autor','Autor taxonómico A–Z'],['anio_asc','Año de autoría: antiguo primero'],['anio_desc','Año de autoría: reciente primero']];
+const speciesOrders = [['taxonomia','Clasificación taxonómica'],['nombre','Nombre científico A–Z'],['autor','Autor taxonómico A–Z'],['anio_asc','Año de autoría: antiguo primero'],['anio_desc','Año de autoría: reciente primero']];
 const taxonYear = t => Number(clean(t.autoria).match(/\b\d{4}\b/)?.[0]);
 const taxonAuthor = t => clean(t.autoria).replace(/[()]/g,'').replace(/[, ]+\d{4}.*$/,'');
 const speciesReasons = t => [
@@ -2604,11 +2658,32 @@ function historicalNameDetail(row) {
     ${item.evidencia ? anchor('Ver tratamiento bibliográfico →',href('nombre',item.evidencia),'link') : ''}</li>`).join('');
   return heading('<em>' + escape(row.nombre) + '</em>',escape(historicalCitation(row)),'Nombre histórico',anchor('← Nombres históricos y usos',href('especies','nombres'))) +
     (row.historia ? `<section class="exclusion-story"><h2>Historia del nombre</h2>${nomenclaturalHistory(row.resumen,row.historia,sources ? `<h3>Respaldo documental</h3><ul class="compact historical-sources">${sources}</ul>` : "")}</section>` : '') +
-    description('Vínculo taxonómico',pill(row.categoria,historicalWarning(row) ? 'amber' : 'gray') + '<div class="section">' + related + '</div>') +
-    (notes ? description('Tratamientos posteriores consignados en la matriz',notes) : '');
+    description('Vínculo taxonómico',pill(row.categoria,historicalWarning(row) ? 'amber' : 'gray') + '<div class="section">' + related + '</div>');
+}
+
+
+let comparisonTaxa = [];
+function speciesComparisonView() {
+  const available = db.taxones.filter(t=>t.aceptado).sort((a,b)=>collator.compare(a.nombre,b.nombre));
+  const selected = comparisonTaxa.map(id=>taxonById[id]).filter(t=>t?.aceptado);
+  const choices = Array.from({length:4},(_,i)=>`<label>Especie ${i+1}<select data-species-compare-slot="${i}" aria-label="Especie ${i+1}"><option value="">Seleccionar especie</option>${available.map(t=>`<option value="${escape(t.id)}"${selected[i]?.id===t.id?' selected':''}${selected.some((x,j)=>j!==i&&x.id===t.id)?' disabled':''}>${escape(t.nombre)}</option>`).join('')}</select></label>`).join('');
+  const diagnosis = t => {
+    const entries=(byTaxon[t.id]||[]).map(x=>x.row), rows=entries.filter(row=>row.hoja==='morfologia'&&/diagnos/i.test(row.tipo)&&clean(row.detalle)&&!/^MORF-C\d{3}-/.test(row.id));
+    return rows.map(row=>`<p>${rows.length>1&&row.sexo?'<strong>'+escape(row.sexo)+'</strong><br>':''}${linkedTaxonCodeText(diagnosisWithoutInlineCitations(row.detalle))}<span class="diagnosis-sources small muted">Fuentes: ${[...new Set(row.refs?.length?row.refs:[row.ref])].filter(Boolean).map(apaLink).join(' · ')}</span></p>`).join('')||'<p class="muted">Sin diagnosis individualizada.</p>';
+  };
+  const distribution = t => `<p>${citeText(t.resumenGeo)||'Sin datos de distribución'}</p><p class="small muted">${escape(speciesRangeLabel(t))}</p>${anchor('Ver distribución y registros',href('ficha',t.id,'distribucion'),'link')}`;
+  const figures = t => {
+    const rows=(byTaxon[t.id]||[]).map(x=>x.row).filter(r=>r.hoja==='figuras'&&figureImages(r,t.id).length);
+    const cards = rows.flatMap(r=>describedImages(figureImages(r,t.id),r).map(image=>`<div class="compare-figure">${figureMedia([image],r.id,true)}<p class="small" title="${escape(r.estructura)}">${escape(r.estructura)} · ${speciesSource(r)}</p></div>`));
+    return cards.length?`<div class="species-compare-figures" tabindex="0" role="region" aria-label="Galería de ${escape(t.nombre)}, ${cards.length} imágenes">${cards.join('')}</div>`:'<p class="muted">Sin imágenes documentadas.</p>';
+  };
+  const row=(label,fn)=>`<tr><th scope="row">${label}</th>${selected.map(t=>`<td>${fn(t)}</td>`).join('')}</tr>`;
+  const table=selected.length<2?'<p class="muted">Selecciona al menos dos especies para compararlas.</p>':`<div class="species-compare-scroll"><table class="species-compare-table"><thead><tr><th scope="col">Característica</th>${selected.map(t=>`<th scope="col">${speciesCover(t)?'<img class="species-compare-cover" src="'+escape(speciesCover(t).url)+'" alt="'+escape(t.nombre)+'">':''}${sLink(t.id)}<span class="small muted">${authorLink(t)}</span></th>`).join('')}</tr></thead><tbody>${row('Diagnosis',diagnosis)}${row('Distribución',distribution)}${row('Imágenes',figures)}</tbody></table></div>`;
+  return heading('Comparar especies','Selecciona entre dos y cuatro especies válidas.','',anchor('← Volver a especies',href('especies'))) + `<div class="species-compare-controls card">${choices}</div>${table}`;
 }
 
 function speciesView(mode = '') {
+  if (mode === 'comparar') return speciesComparisonView();
   const current = ['nombres','excluidos'].includes(mode) ? mode : 'validas';
   const tabbar = `<div class="catalog-modes" aria-label="Categorías del catálogo">${[
     ['validas','Especies documentadas',db.counts.aceptadas,href('especies')],
@@ -2633,12 +2708,37 @@ function speciesView(mode = '') {
         <select id="speciesSub" aria-label="Subfamilia">${optionList(opts('subfamilia','Todas las subfamilias'),state.sub)}</select>
         <select id="speciesGen" aria-label="Género">${optionList(opts('genero','Todos los géneros'),state.gen)}</select>
         <select id="speciesSort" aria-label="Orden de las especies">${optionList(speciesOrders,state.order)}</select>
+        ${anchor('Comparar especies',href('especies','comparar'),'secondary species-compare-filter')}
       </div><div id="species-index" class="alpha-nav" aria-label="Índice de especies"></div>
       <div id="list-count" class="result-meta" role="status"></div><div id="species-list"></div></div>`;
   }
   return heading('Catálogo de especies') + tabbar + list;
 }
 
+const speciesGalleryThumbnails = {"TAX-001":{"url":"miniaturas-especies/TAX-001.webp","description":"Habitus en vista dorsal del macho de Caenopangonia aspera (2A)","ref":"C190","figure":"Fig. 2A","priority":3,"recordId":"FIG-C190-002"},"TAX-002":{"url":"miniaturas-especies/TAX-002.webp","description":"Habitus dorsal de la hembra de Caenopangonia brevirostris (Philippi, 1865) (20a)","ref":"C177","figure":"Fig. 20a","priority":3,"recordId":"FIG-C177-074"},"TAX-003":{"url":"miniaturas-especies/TAX-003.webp","description":"Habitus en vista dorsal del holotipo macho de Caenopangonia cerdai (6A)","ref":"C190","figure":"Fig. 6A","priority":3,"recordId":"FIG-C190-023"},"TAX-004":{"url":"miniaturas-especies/TAX-004.webp","description":"Habitus en vista dorsal del holotipo macho de Caenopangonia coscaroni (8A)","ref":"C190","figure":"Fig. 8A","priority":3,"recordId":"FIG-C190-036"},"TAX-005":{"url":"miniaturas-especies/TAX-005.webp","description":"Habitus en vista dorsal del macho de Caenopangonia hirtipalpis (10A)","ref":"C190","figure":"Fig. 10A","priority":3,"recordId":"FIG-C190-049"},"TAX-006":{"url":"miniaturas-especies/TAX-006.webp","description":"Habitus dorsal a tamaño natural mostrando probóscide y proyección rostral","ref":"C014","figure":"Pl. VI, Fig. 4","priority":3,"recordId":"FIG-C014-005"},"TAX-010":{"url":"miniaturas-especies/TAX-010.webp","description":"Cabeza, vista frontal","ref":"C003","figure":"Fig. 2D","priority":1,"recordId":"FIG-C003-010"},"TAX-011":{"url":"miniaturas-especies/TAX-011.webp","description":"Abdomen, dorso","ref":"C038","figure":"Fig. 4F","priority":2,"recordId":"FIG-C038-033"},"TAX-012":{"url":"miniaturas-especies/TAX-012.webp","description":"Abdomen, dorso","ref":"C038","figure":"Fig. 2E","priority":2,"recordId":"FIG-C038-011"},"TAX-016":{"url":"miniaturas-especies/TAX-016.webp","description":"Abdomen, vista dorsal","ref":"C003","figure":"Fig. 1A","priority":2,"recordId":"FIG-C003-001"},"TAX-017":{"url":"miniaturas-especies/TAX-017.webp","description":"Abdomen, dorso","ref":"C038","figure":"Fig. 7D","priority":2,"recordId":"FIG-C038-060"},"TAX-018":{"url":"miniaturas-especies/TAX-018.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 9","priority":1,"recordId":"FIG-C001-009"},"TAX-019":{"url":"miniaturas-especies/TAX-019.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 13","priority":1,"recordId":"FIG-C001-013"},"TAX-020":{"url":"miniaturas-especies/TAX-020.webp","description":"Abdomen, vista dorsal","ref":"C003","figure":"Fig. 16F","priority":2,"recordId":"FIG-C003-139"},"TAX-021":{"url":"miniaturas-especies/TAX-021.webp","description":"Hábitus completo en vista dorsal","ref":"C147","figure":"Fig. 11","priority":3,"recordId":"FIG-C147-043"},"TAX-022":{"url":"miniaturas-especies/TAX-022.webp","description":"Habitus dorsal completo con alas extendidas, cabeza con probóscide proyectada, antenas y patas","ref":"C063","figure":"Fig. 17","priority":3,"recordId":"FIG-C063-001"},"TAX-023":{"url":"miniaturas-especies/TAX-023.webp","description":"Habitus dorsal a color del adulto con línea de escala de longitud natural","ref":"C065","figure":"Dípteros Lám. 1, Fig. 10","priority":3,"recordId":"FIG-C065-010"},"TAX-025":{"url":"miniaturas-especies/TAX-025.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 15","priority":1,"recordId":"FIG-C001-015"},"TAX-026":{"url":"miniaturas-especies/TAX-026.webp","description":"Cabeza del holotipo femenino en vista frontal mostrando frente, callo frontal, tubérculo ocelar y subcallo","ref":"C183","figure":"Fig. 1","priority":1,"recordId":"FIG-C183-001"},"TAX-028":{"url":"miniaturas-especies/TAX-028.webp","description":"Cabeza de la hembra en vista frontal de Veprius apatolesteus","ref":"C184","figure":"Fig. 1","priority":1,"recordId":"FIG-C184-001"},"TAX-029":{"url":"miniaturas-especies/TAX-029.webp","description":"Frente y ocelos prominentes de la hembra en vista anterior de Veprius fulvus","ref":"C184","figure":"Fig. 5","priority":1,"recordId":"FIG-C184-005"},"TAX-030":{"url":"miniaturas-especies/TAX-030.webp","description":"Grabado compuesto completo (Fig. 28, rotulado Silvius) mostrando habitus dorsal, cabeza, ojos compuestos, antena y tarso","ref":"C058","figure":"Fig. 28 (3)","priority":3,"recordId":"FIG-C058-003"},"TAX-031":{"url":"miniaturas-especies/TAX-031.webp","description":"Frente","ref":"C032","figure":"Fig. 1H","priority":1,"recordId":"FIG-C032-008"},"TAX-032":{"url":"miniaturas-especies/TAX-032.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 63","priority":1,"recordId":"FIG-C001-063"},"TAX-034":{"url":"miniaturas-especies/TAX-034.webp","description":"Habitus dorsal del adulto con alas extendidas (Lámina VI, Fig. 1: Osca albithorax (Macq.))","ref":"C061","figure":"Lámina VI, Fig. 1","priority":3,"recordId":"FIG-C061-001"},"TAX-035":{"url":"miniaturas-especies/TAX-035.webp","description":"Habitus dorsal del adulto con alas extendidas (Lámina VI, Fig. 2: O. collaris (Phil.))","ref":"C061","figure":"Lámina VI, Fig. 2","priority":3,"recordId":"FIG-C061-002"},"TAX-036":{"url":"miniaturas-especies/TAX-036.webp","description":"Habitus dorsal de la hembra de Osca lata (Guérin-Méneville, 1835) (10a)","ref":"C177","figure":"Fig. 10a","priority":3,"recordId":"FIG-C177-034"},"TAX-037":{"url":"miniaturas-especies/TAX-037.webp","description":"Habitus dorsal del adulto con alas extendidas (Lámina VI, Fig. 4: O. rufa (Macq.))","ref":"C061","figure":"Lámina VI, Fig. 4","priority":3,"recordId":"FIG-C061-004"},"TAX-038":{"url":"miniaturas-especies/TAX-038.webp","description":"Frente de la hembra en vista anterior","ref":"C068","figure":"Fig. 2","priority":1,"recordId":"FIG-C068-002"},"TAX-039":{"url":"miniaturas-especies/TAX-039.webp","description":"Cabeza de la hembra en vista frontal de Scaptia (Pseudoscione) latipalpis (Macquart, 1850)","ref":"C176","figure":"Fig. 40","priority":1,"recordId":"FIG-C176-040"},"TAX-040":{"url":"miniaturas-especies/TAX-040.webp","description":"Frente de la hembra en vista anterior de Scaptia (Pseudoscione) subulipalpis (Enderlein, 1929)","ref":"C176","figure":"Fig. 33","priority":1,"recordId":"FIG-C176-033"},"TAX-041":{"url":"miniaturas-especies/TAX-041.webp","description":"Habitus dorsal de la hembra de Parosca viridiventris (Macquart, 1838) (14a)","ref":"C177","figure":"Fig. 14a","priority":3,"recordId":"FIG-C177-050"},"TAX-042":{"url":"miniaturas-especies/TAX-042.webp","description":"Habitus dorsal de la hembra de Pseudomelpia horrens Enderlein, 1925 (4a)","ref":"C177","figure":"Fig. 4a","priority":3,"recordId":"FIG-C177-010"},"TAX-043":{"url":"miniaturas-especies/TAX-043.webp","description":"Habitus dorsal a color del adulto con línea de escala de longitud natural","ref":"C065","figure":"Dípteros Lám. 1, Fig. 11","priority":3,"recordId":"FIG-C065-013"},"TAX-044":{"url":"miniaturas-especies/TAX-044.webp","description":"Abdomen de la hembra en vista dorsal mostrando el patrón de maculación de Scaptia (Pseudoscione) australis (Philippi, 1865)","ref":"C176","figure":"Fig. 16","priority":2,"recordId":"FIG-C176-016"},"TAX-046":{"url":"miniaturas-especies/TAX-046.webp","description":"Frente en vista anterior","ref":"C052","figure":"Fig. 12 [Frons]","priority":1,"recordId":"FIG-C052-040"},"TAX-047":{"url":"miniaturas-especies/TAX-047.webp","description":"Cabeza del macho en vista frontal de Scaptia (Pseudoscione) subandina (Philippi, 1865)","ref":"C176","figure":"Fig. 54","priority":1,"recordId":"FIG-C176-054"},"TAX-048":{"url":"miniaturas-especies/TAX-048.webp","description":"Abdomen de la hembra en vista dorsal de Scaptia (Pseudoscione) vittata (Philippi, 1865)","ref":"C176","figure":"Fig. 66","priority":2,"recordId":"FIG-C176-066"},"TAX-049":{"url":"miniaturas-especies/TAX-049.webp","description":"Cabeza del macho en vista frontal","ref":"C068","figure":"Fig. 14","priority":1,"recordId":"FIG-C068-014"},"TAX-050":{"url":"miniaturas-especies/TAX-050.webp","description":"Frente del sintipo de Pangonia grisea en vista anterior","ref":"C054","figure":"Fig. 6 [Frons]","priority":1,"recordId":"FIG-C054-016"},"TAX-051":{"url":"miniaturas-especies/TAX-051.webp","description":"Habitus dorsal de la hembra de Sixtomyia leucothorax mostrando el escuto con bandas pruinosas y los mechones blancos laterales en el abdomen (1a)","ref":"C195","figure":"Fig. 2a","priority":3,"recordId":"FIG-C195-001"},"TAX-052":{"url":"miniaturas-especies/TAX-052.webp","description":"Cabeza, vista frontal","ref":"C003","figure":"Fig. 39C","priority":1,"recordId":"FIG-C003-314"},"TAX-053":{"url":"miniaturas-especies/TAX-053.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 70","priority":1,"recordId":"FIG-C001-070"},"TAX-055":{"url":"miniaturas-especies/TAX-055.webp","description":"Abdomen del macho de Chrysops trifarius en vista dorsal mostrando las tres hileras de manchas","ref":"C093","figure":"Taf. V [trifarius ♂]","priority":2,"recordId":"FIG-C093-004"},"TAX-056":{"url":"miniaturas-especies/TAX-056.webp","description":"Habitus dorsal completo de la hembra de Acellomyia casablanca González, 2017, sp. n. (1a)","ref":"C191","figure":"Fig. 1a","priority":3,"recordId":"FIG-C191-001"},"TAX-057":{"url":"miniaturas-especies/TAX-057.webp","description":"Habitus dorsal completo de la hembra de Acellomyia fontanensis (Coscarón, 1962) (2a)","ref":"C191","figure":"Fig. 2a","priority":3,"recordId":"FIG-C191-012"},"TAX-058":{"url":"miniaturas-especies/TAX-058.webp","description":"Habitus dorsal completo de la hembra de Acellomyia mapuche (Coscarón & Philip, 1967) stat. nov. (3a)","ref":"C191","figure":"Fig. 3a","priority":3,"recordId":"FIG-C191-020"},"TAX-059":{"url":"miniaturas-especies/TAX-059.webp","description":"Habitus dorsal completo de la hembra de Acellomyia paulseni (Philippi, 1865) (4a)","ref":"C191","figure":"Fig. 4a","priority":3,"recordId":"FIG-C191-028"},"TAX-060":{"url":"miniaturas-especies/TAX-060.webp","description":"Habitus dorsal completo de la hembra de Acellomyia puyehue González, 2017, sp. n. (5a)","ref":"C191","figure":"Fig. 5a","priority":3,"recordId":"FIG-C191-036"},"TAX-061":{"url":"miniaturas-especies/TAX-061.webp","description":"Habitus en vista dorsal de la hembra de Agelanius aquila (1A)","ref":"C346","figure":"Figure 1A","priority":3,"recordId":"FIG-C346-001"},"TAX-062":{"url":"miniaturas-especies/TAX-062.webp","description":"Habitus en vista dorsal de Agelanius burgeri González, 2006 Holotype ♀ (4A)","ref":"C346","figure":"Figure 4A","priority":3,"recordId":"FIG-C346-017"},"TAX-063":{"url":"miniaturas-especies/TAX-063.webp","description":"Habitus en vista dorsal de Agelanius chiloensis González, 2009 Holotype ♀ (5A)","ref":"C346","figure":"Figure 5A","priority":3,"recordId":"FIG-C346-023"},"TAX-064":{"url":"miniaturas-especies/TAX-064.webp","description":"Habitus en vista dorsal de Agelanius cortesi (González, 1996) Holotype ♀ (7A)","ref":"C346","figure":"Figure 7A","priority":3,"recordId":"FIG-C346-030"},"TAX-065":{"url":"miniaturas-especies/TAX-065.webp","description":"Habitus en vista dorsal de Agelanius dominus González, 1999 Holotype ♀ (8A)","ref":"C346","figure":"Figure 8A","priority":3,"recordId":"FIG-C346-036"},"TAX-066":{"url":"miniaturas-especies/TAX-066.webp","description":"Habitus en vista dorsal de Agelanius erebus (Coscarón & Philip, 1967) ♀ (9A)","ref":"C346","figure":"Figure 9A","priority":3,"recordId":"FIG-C346-042"},"TAX-067":{"url":"miniaturas-especies/TAX-067.webp","description":"Habitus en vista dorsal del holotipo hembra de Agelanius fuscus (11A)","ref":"C346","figure":"Figure 11A","priority":3,"recordId":"FIG-C346-055"},"TAX-068":{"url":"miniaturas-especies/TAX-068.webp","description":"Habitus en vista dorsal de Agelanius lanei (Macho adulto (♂), 12A)","ref":"C346","figure":"Figure 12A","priority":3,"recordId":"FIG-C346-061"},"TAX-069":{"url":"miniaturas-especies/TAX-069.webp","description":"Habitus en vista dorsal de la hembra de Agelanius meridianus (especie tipo del género Agelanius) (15A)","ref":"C346","figure":"Figure 15A","priority":3,"recordId":"FIG-C346-074"},"TAX-070":{"url":"miniaturas-especies/TAX-070.webp","description":"Habitus en vista dorsal de la hembra de Agelanius philippii (17A)","ref":"C346","figure":"Figure 17A","priority":3,"recordId":"FIG-C346-081"},"TAX-071":{"url":"miniaturas-especies/TAX-071.webp","description":"Habitus en vista dorsal del holotipo macho de Agelanius scutulata (Concepción, Chile, NHMUK) (18A)","ref":"C346","figure":"Figure 18A","priority":3,"recordId":"FIG-C346-087"},"TAX-072":{"url":"miniaturas-especies/TAX-072.webp","description":"Habitus en vista dorsal del holotipo hembra de Agelanius verai (20A)","ref":"C346","figure":"Figure 20A","priority":3,"recordId":"FIG-C346-095"},"TAX-073":{"url":"miniaturas-especies/TAX-073.webp","description":"Cabeza, tórax y abdomen, vista dorsal","ref":"C003","figure":"Fig. 92A","priority":3,"recordId":"FIG-C003-708"},"TAX-074":{"url":"miniaturas-especies/TAX-074.webp","description":"Cabeza, tórax y abdomen, vista dorsal","ref":"C003","figure":"Fig. 93C","priority":3,"recordId":"FIG-C003-719"},"TAX-076":{"url":"miniaturas-especies/TAX-076.webp","description":"Abdomen de la hembra en vista dorsal","ref":"C074","figure":"Fig. 5","priority":2,"recordId":"FIG-C074-005"},"TAX-083":{"url":"miniaturas-especies/TAX-083.webp","description":"Habitus dorsal a color de la hembra adulta con línea de longitud natural","ref":"C065","figure":"Dípteros Lám. 2, Fig. 4","priority":3,"recordId":"FIG-C065-029"},"TAX-084":{"url":"miniaturas-especies/TAX-084.webp","description":"Frente en vista frontal","ref":"C027","figure":"Fig. 10","priority":1,"recordId":"FIG-C027-010"},"TAX-085":{"url":"miniaturas-especies/TAX-085.webp","description":"Abdomen de la hembra en vista dorsal","ref":"C074","figure":"Fig. 10","priority":2,"recordId":"FIG-C074-010"},"TAX-086":{"url":"miniaturas-especies/TAX-086.webp","description":"Frente en vista frontal","ref":"C027","figure":"Fig. 1","priority":1,"recordId":"FIG-C027-001"},"TAX-088":{"url":"miniaturas-especies/TAX-088.webp","description":"Abdomen de la hembra en vista dorsal mostrando los triángulos medianos grisáceos en los tergitos I–VI","ref":"C067","figure":"Fig. 5","priority":2,"recordId":"FIG-C067-005"},"TAX-095":{"url":"miniaturas-especies/TAX-095.webp","description":"Frente en vista frontal (esquema genérico)","ref":"C448","figure":"Fig. 72a","priority":1,"recordId":"FIG-C448-014"},"TAX-104":{"url":"miniaturas-especies/TAX-104.webp","description":"Habitus dorsal a color de la hembra adulta con línea de longitud natural","ref":"C065","figure":"Dípteros Lám. 2, Fig. 8","priority":3,"recordId":"FIG-C065-039"},"TAX-105":{"url":"miniaturas-especies/TAX-105.webp","description":"Aspecto dorsal del tórax y abdomen","ref":"C404","figure":"Fig. 1","priority":3,"recordId":"FIG-C404-001"},"TAX-107":{"url":"miniaturas-especies/TAX-107.webp","description":"Frente y callo frontal de la hembra en vista anterior","ref":"C069","figure":"Fig. 2","priority":1,"recordId":"FIG-C069-002"},"TAX-108":{"url":"miniaturas-especies/TAX-108.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 87","priority":1,"recordId":"FIG-C001-087"},"TAX-109":{"url":"miniaturas-especies/TAX-109.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 93","priority":1,"recordId":"FIG-C001-093"},"TAX-110":{"url":"miniaturas-especies/TAX-110.webp","description":"abdomen, vista dorsal","ref":"C375","figure":"Fig. 15","priority":2,"recordId":"FIG-C375-015"},"TAX-111":{"url":"miniaturas-especies/TAX-111.webp","description":"Frente en vista frontal","ref":"C001","figure":"Fig. 90","priority":1,"recordId":"FIG-C001-090"},"TAX-112":{"url":"miniaturas-especies/TAX-112.webp","description":"Habitus dorsal completo en color de la hembra de Tabanus claripennis (Bigot, 1892) (registrada para Chile en el texto y Tabla 1) (4E)","ref":"C362","figure":"Figure 4E","priority":3,"recordId":"FIG-C362-016"},"TAX-113":{"url":"miniaturas-especies/TAX-113.webp","description":"Frente y callo basal de la hembra en vista anterior de Tabanus monotaxis","ref":"C175","figure":"Fig. 3 [♀ Frons]","priority":1,"recordId":"FIG-C175-009"},"TAX-114":{"url":"miniaturas-especies/TAX-114.webp","description":"Frente de lados subparalelos y callo basal subcuadrado de la hembra en vista anterior de Tabanus penai","ref":"C175","figure":"Fig. 2 [♀ Frons]","priority":1,"recordId":"FIG-C175-004"},"TAX-116":{"url":"miniaturas-especies/TAX-116.webp","description":"Frente convergente y callo basal piriforme de la hembra en vista anterior de Tabanus xerodes","ref":"C175","figure":"Fig. 1 [♀ Frons]","priority":1,"recordId":"FIG-C175-001"},"TAX-131":{"url":"miniaturas-especies/TAX-131.webp","description":"Habitus en vista dorsal del holotipo hembra de Agelanius augustus sp. nov. de Chiloé, Chile (3A)","ref":"C346","figure":"Figure 3A","priority":3,"recordId":"FIG-C346-008"}};
+function speciesCover(t) {
+  const key = figureOverrideKey('figure','FIG-'+t.id,'new-cover');
+  const override = figureOverrides.get(key);
+  if (override && accountStatus.client) return {url:accountStatus.client.storage.from(figureBucket).getPublicUrl(override.storage_path).data.publicUrl,description:'Imagen representativa de '+t.nombre};
+  return speciesGalleryThumbnails[t.id];
+}
+function speciesCoverPanel(t) {
+  const thumb = speciesCover(t);
+  const editor = accountStatus.figureAdmin && t.aceptado ? `<button class="secondary species-cover-edit" type="button" data-species-cover-edit="${escape(t.id)}">${thumb ? 'Cambiar imagen' : 'Añadir imagen'}</button>` : '';
+  if (!thumb && !editor) return '';
+  const photo = thumb ? `<img src="${escape(thumb.url)}" alt="${escape(t.nombre)}" title="${escape(thumb.description)}">` : '<span class="tax-gallery-missing">Sin imagen documentada</span>';
+  return `<div class="species-hero-cover">${photo}${editor}</div>`;
+}
+function taxonomicGalleryCard(t) {
+  const thumb = speciesCover(t);
+  const label = escape(nomenclaturalAuthorities[t.id] || clean(t.autoria).replace(authorityDate,'$1'));
+  const photo = thumb ? `<img loading="lazy" src="${escape(thumb.url)}" alt="${escape(t.nombre)}" title="${escape(thumb.description)}">` : '<span class="tax-gallery-missing">Sin imagen documentada</span>';
+  return `<article class="tax-gallery-card"><a class="tax-gallery-photo" href="${href('ficha',t.id)}" aria-label="Ficha de ${escape(t.nombre)}">${photo}</a><h4>${sLink(t.id)}</h4><p>${label}</p></article>`;
+}
+function taxonomicGallery(rows) {
+  const groups = (items,key) => Object.entries(Object.groupBy(items,t => clean(t[key]) || 'Sin asignación')).sort(([a],[b])=>collator.compare(a,b));
+  return groups(rows,'subfamilia').map(([sub,subRows])=>`<section class="tax-gallery-subfamily"><h2><span>Subfamilia</span> ${escape(sub)} <small>${num(subRows.length)} especies</small></h2>${groups(subRows,'tribu').map(([tribe,tribeRows])=>`<div class="tax-gallery-tribe"><h3><span>Tribu</span> ${escape(tribe)}</h3><div class="tax-gallery-genera">${groups(tribeRows,'genero').map(([genus,genusRows])=>`<section class="tax-gallery-genus"><h4><span>Género</span> <em>${escape(genus)}</em></h4><div class="tax-gallery-grid">${genusRows.sort((a,b)=>collator.compare(a.nombre,b.nombre)).map(taxonomicGalleryCard).join('')}</div></section>`).join('')}</div></div>`).join('')}</section>`).join('');
+}
 function refreshSpecies() {
   const view = document.getElementById('taxon-view');
   if (!view) return;
@@ -2648,6 +2748,18 @@ function refreshSpecies() {
   const total = accepted ? db.counts.aceptadas : db.counts.otrosTaxones;
   const base = db.taxones.filter(t => t.aceptado === accepted && (!state.sub || t.subfamilia === state.sub) &&
     (!state.gen || t.genero === state.gen) && matching(t,state.q));
+  if (accepted && state.order === 'taxonomia') {
+    state.letter = '';
+    syncBrowseQuery(state,speciesDefaults);
+    const index = document.getElementById('species-index');
+    index.hidden = true;
+    index.innerHTML = '';
+    index.removeAttribute('data-scroll-index');
+    document.getElementById('list-count').textContent = num(base.length) + ' de ' + num(total) + ' especies';
+    document.getElementById('species-list').innerHTML = base.length ? taxonomicGallery(base) : empty('No hay especies que coincidan con la búsqueda.');
+    return;
+  }
+  document.getElementById('species-index').hidden = false;
   const grouped = state.order === 'nombre';
   const list = base.filter(t => grouped || !state.letter || initial(t.nombre) === state.letter).sort((a,b) => {
     const byName = () => collator.compare(a.nombre,b.nombre);
@@ -3011,16 +3123,12 @@ function speciesDetail(t, panel) {
   }
   const chile = geos.filter(row => norm(row.pais) === 'chile');
   const issues = entries.filter(incidenceNeedsAttention).length;
-  const stats = [[chile.length,'Menciones geográficas para Chile'],
-    [chile.filter(row => norm(row.nivel).startsWith('primaria')).length,'Menciones marcadas como fuente primaria para Chile'],
-    [relatedRefs.length,'Publicaciones sobre la especie']];
   const identity = `<div class="detail-hero detail-hero--species"><div class="species-hero-identity">
     <div class="crumb">${anchor('Inicio',href('inicio'))} <span class="inline-sep">›</span> ${anchor('Especies',href('especies'))} <span class="inline-sep">›</span> <em>${escape(t.nombre)}</em></div>
     <h1><em>${escape(t.nombre)}</em></h1><div class="authority">${authorLink(t)}</div>
     <div class="hero-tags">${pill(t.subfamilia)}${pill(t.aceptado ? 'Chile documentado' : 'Otro estado en el catálogo',t.aceptado ? '' : 'amber')}
     ${issues ? pill(num(issues) + (issues === 1 ? ' incidencia pendiente' : ' incidencias pendientes'),'amber') : ''}</div>
-    </div><div class="species-hero-stats" aria-label="Indicadores documentales de la especie">
-    ${stats.map(([n,label]) => `<div class="species-hero-stat"><strong>${num(n)}</strong><span>${label}</span></div>`).join('')}</div></div>`;
+    </div>${speciesCoverPanel(t)}</div>`;
   return identity + tabbar + `<div class="detail-grid detail-grid--species"><div>${body}</div></div>`;
 }
 
@@ -5204,7 +5312,44 @@ function showMissingCopyTip(button) {
   missingCopyTip.style.top = Math.min(innerHeight - missingCopyTip.offsetHeight - 8,box.bottom + 8) + 'px';
 }
 
+
+let compareGalleryDrag = null;
+let suppressCompareGalleryClick = false;
+app.addEventListener('pointerdown', event => {
+  const gallery=event.target.closest('.species-compare-figures');
+  if (!gallery || event.pointerType!=='mouse' || event.button!==0) return;
+  if (!event.target.closest('.figure-zoom')) return;
+  compareGalleryDrag={gallery,id:event.pointerId,y:event.clientY,top:gallery.scrollTop,moved:false};
+});
+app.addEventListener('dragstart',event=>{
+  if(event.target.closest('.species-compare-figures'))event.preventDefault();
+});
+document.addEventListener('pointermove',event=>{
+  const drag=compareGalleryDrag;
+  if (!drag || drag.id!==event.pointerId) return;
+  const offset=event.clientY-drag.y;
+  if (!drag.moved && Math.abs(offset)<6) return;
+  if (!drag.moved) {drag.moved=true;drag.gallery.setPointerCapture(event.pointerId);drag.gallery.classList.add('is-dragging');}
+  drag.gallery.scrollTop=drag.top-offset;
+  event.preventDefault();
+},{passive:false});
+function finishCompareGalleryDrag(event) {
+  const drag=compareGalleryDrag;
+  if (!drag || drag.id!==event.pointerId) return;
+  compareGalleryDrag=null;
+  drag.gallery.classList.remove('is-dragging');
+  if(drag.gallery.hasPointerCapture(event.pointerId))drag.gallery.releasePointerCapture(event.pointerId);
+  if(drag.moved){suppressCompareGalleryClick=true;setTimeout(()=>{suppressCompareGalleryClick=false},0);}
+}
+document.addEventListener('pointerup',finishCompareGalleryDrag);
+document.addEventListener('pointercancel',finishCompareGalleryDrag);
+app.addEventListener('click',event=>{
+  if(suppressCompareGalleryClick&&event.target.closest('.species-compare-figures')){event.preventDefault();event.stopImmediatePropagation();suppressCompareGalleryClick=false;}
+},true);
+
 app.addEventListener('click', event => {
+  const coverEdit = event.target.closest('[data-species-cover-edit]');
+  if (coverEdit) { startFigureUpload('FIG-'+coverEdit.dataset.speciesCoverEdit,'new-cover',coverEdit); return; }
   if (event.target.closest('[data-key-compare]')) { openKeyCompare(); return; }
   const favorite = event.target.closest('[data-key-favorite]');
   if (favorite) {
@@ -5465,6 +5610,11 @@ app.addEventListener('toggle',event => {
 },true);
 app.addEventListener('change', event => {
   const target = event.target;
+  if (target.matches('[data-species-compare-slot]')) {
+    const chosen = [...app.querySelectorAll('[data-species-compare-slot]')].map(select=>select.value);
+    comparisonTaxa = chosen.filter((id,i)=>id && chosen.indexOf(id)===i);
+    render(); return;
+  }
   if (target.dataset.listCheckbox && currentList) {
     currentList.state.filters[target.dataset.listCheckbox] = target.checked ? 'yes' : '';
     currentList.state.page = 0;
