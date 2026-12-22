@@ -1339,69 +1339,87 @@ async function verifiedDriveCopy(publication,url) {
 const articleDialog = document.getElementById('article-access-dialog');
 articleDialog.querySelector('a[href="#/cuenta"]').addEventListener('click',() => articleDialog.close());
 
-function articleOpenStatus(button,message,url='') {
+let articleSession = {userId:'', links:new Map(), pending:null, ready:false};
+function resetArticleSession(userId='') {
+  articleSession={userId,links:new Map(),pending:null,ready:false};
+}
+function prepareArticleAccess() {
+  const {userId,client}=accountStatus;
+  if(!userId || !client) return Promise.resolve(false);
+  if(articleSession.userId!==userId) resetArticleSession(userId);
+  const current=articleSession;
+  if(current.ready) return Promise.resolve(true);
+  if(current.pending) return current.pending;
+  current.pending=(async()=>{
+    try {
+      const {data:permission,error:permissionError}=await client.functions.invoke('conceder-acceso-drive',{body:{}});
+      if(permissionError || !permission?.granted) throw new Error('Permiso no confirmado');
+      const {data,error}=await client.rpc('enlaces_drive_sesion');
+      if(error) throw error;
+      const entries=await Promise.all((data||[]).map(async ({publicacion,urls})=>{
+        const publication=pubById[publicacion];
+        if(!publication?.copiaDrive) return [publicacion,''];
+        const candidates=await Promise.all((urls||[]).map(async url=>{
+          const priority=await verifiedDriveCopy(publication,url);
+          if(!priority) return null;
+          const parsed=new URL(url);
+          if(parsed.hostname!=='drive.google.com') return null;
+          const id=parsed.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1] ||
+            (['/open','/uc'].includes(parsed.pathname)?parsed.searchParams.get('id'):null);
+          if(!id || !/^[\w-]+$/.test(id)) return null;
+          const direct=new URL('https://drive.google.com/file/d/'+id+'/view');
+          if(parsed.searchParams.has('resourcekey')) direct.searchParams.set('resourcekey',parsed.searchParams.get('resourcekey'));
+          return {url:direct.href,priority:Number(priority)};
+        }));
+        const best=candidates.filter(Boolean).sort((a,b)=>b.priority-a.priority)[0];
+        return [publicacion,best?.url||''];
+      }));
+      if(articleSession!==current || accountStatus.userId!==userId) return false;
+      current.links=new Map(entries.filter(([,url])=>url));
+      current.ready=true;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      current.pending=null;
+    }
+  })();
+  return current.pending;
+}
+function articleOpenStatus(button,message) {
   let status=button.parentElement?.querySelector('.article-open-status');
-  if(!status){status=document.createElement('span');status.className='small muted article-open-status';status.setAttribute('role','status');button.insertAdjacentElement('afterend',status);}
-  status.replaceChildren(document.createTextNode(message));
-  if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.className='link';link.textContent='Abrir en Drive';status.append(document.createTextNode(' '),link);}
+  if(!status){
+    status=document.createElement('span');
+    status.className='small muted article-open-status';
+    status.setAttribute('role','status');
+    button.insertAdjacentElement('afterend',status);
+  }
+  status.textContent=message;
 }
-function articlePopupMessage(popup,title,message,url='') {
-  if(!popup || popup.closed)return;
-  try{
-    const safeTitle=escape(title||'Artículo');
-    const safeMessage=escape(message);
-    const directLink=url?`<p><a href="${escape(url)}" target="_self">Abrir artículo en Drive</a></p>`:'';
-    popup.document.open();
-    popup.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} · Tabanidae de Chile</title><style>body{margin:0;background:#f5f8f4;color:#173d37;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}main{max-width:34rem;margin:2rem;padding:2rem;background:#fff;border:1px solid #d9e6d8;border-radius:18px;box-shadow:0 12px 34px #173d3718}h1{font-size:1.25rem;margin:0 0 .7rem}p{line-height:1.55;color:#506b65}a{color:#176c5a;font-weight:700}
-</style></head><body><main><h1>${safeTitle}</h1><p>${safeMessage}</p>${directLink}</main></body></html>`);
-    popup.document.close();
-  }catch{}
-}
-async function openArticleCopy(button) {
-  if (!accountStatus.email || !accountStatus.client) {
+function openArticleCopy(button) {
+  if(!accountStatus.email || !accountStatus.client) {
     articleDialog.showModal();
     return;
   }
-  const articleId=button.dataset.copyArticle;
-  const publication=pubById[articleId];
-  const articleTitle=publication?.titulo || 'Artículo';
-  // Mantiene la apertura dentro del gesto del usuario; se muestra estado visible mientras se valida el acceso.
-  const articleTab=window.open('about:blank','_blank');
-  if(articleTab){
-    articlePopupMessage(articleTab,articleTitle,'Conectando con Drive y comprobando tu permiso de lectura…');
-    try{articleTab.opener=null;}catch{}
+  const url=articleSession.userId===accountStatus.userId && articleSession.links.get(button.dataset.copyArticle);
+  if(url){
+    button.parentElement?.querySelector('.article-open-status')?.remove();
+    window.open(url,'_blank','noopener,noreferrer');
+    return;
   }
-  const original=button.textContent;
+  if(articleSession.ready){
+    articleOpenStatus(button,'No se encontró una copia válida para esta publicación.');
+    return;
+  }
   button.disabled=true;
-  button.textContent='Abriendo…';
-  articleOpenStatus(button,'Conectando con Drive…');
-  let url='';
-  try {
-    const {data:permission,error:permissionError}=await accountStatus.client.functions.invoke('conceder-acceso-drive',{body:{}});
-    if(permissionError || !permission?.granted) throw new Error('No se pudo confirmar el acceso a Drive.');
-    const {data,error}=await accountStatus.client.rpc('enlaces_drive',{codigo:articleId});
-    if(error) throw new Error('No se pudo recuperar el enlace del artículo.');
-    const matches = Array.isArray(data) ? await Promise.all(data.map(async candidate => ({
-      url:candidate, priority:await verifiedDriveCopy(publication,candidate),
-    }))) : [];
-    url = matches.find(candidate => candidate.priority === 2)?.url ||
-      matches.find(candidate => candidate.priority === 1)?.url || '';
-    if(!url) throw new Error('No se encontró una copia con un enlace válido.');
-    if(articleTab && !articleTab.closed){
-      try{articleTab.location.replace(url);articleOpenStatus(button,'Abriendo el artículo en Drive…');}
-      catch{articleOpenStatus(button,'Drive no pudo abrirse automáticamente.',url);articlePopupMessage(articleTab,articleTitle,'No se pudo redirigir automáticamente. Usa este enlace para abrir el archivo.',url);}
-    } else {
-      articleOpenStatus(button,'El navegador bloqueó la nueva pestaña. Usa este enlace para abrir el archivo.',url);
-    }
-  } catch(error) {
-    const message=error?.message || 'No se pudo abrir el artículo. Vuelve a intentarlo.';
-    articleOpenStatus(button,message,url);
-    articlePopupMessage(articleTab,articleTitle,message,url);
-    accountStatus.message=message;
-  } finally {
-    button.textContent=original;
+  void prepareArticleAccess().then(ok=>{
+    if(!button.isConnected) return;
     button.disabled=false;
-  }
+    if(ok && articleSession.links.has(button.dataset.copyArticle))
+      articleOpenStatus(button,'El artículo está listo. Pulsa Leer artículo.');
+    else 
+      articleOpenStatus(button,'No se pudo preparar el acceso. Vuelve a intentarlo desde Mi cuenta.');
+  });
 }
 
 function accountView() {
@@ -1452,12 +1470,10 @@ async function refreshDriveCopies() {
   }
   panel.innerHTML = '<p role="status">Cargando las copias disponibles…</p>';
   try {
-    const {data,error} = await accountStatus.client.rpc('enlaces_drive',{codigo:panel.dataset.publication});
+    await prepareArticleAccess();
     if (request !== copiesRequest || !panel.isConnected) return;
-    if (error) throw error;
-    const matches = Array.isArray(data) ? await Promise.all(data.map(async url =>
-      await verifiedDriveCopy(pubById[panel.dataset.publication],url) ? url : null)) : [];
-    const links = matches.filter(Boolean);
+    const url=articleSession.links.get(panel.dataset.publication);
+    const links=url?[url]:[];
     panel.innerHTML = (links.length ? `<div class="actions">${links.map((url,i) =>
       `<a class="secondary" href="${escape(url)}" target="_blank" rel="noopener noreferrer">Abrir copia ${i+1} en Drive ↗</a>`).join('')}</div>` :
       '<p>La publicación aún no tiene copias habilitadas aquí.</p>') +
@@ -1498,15 +1514,14 @@ async function handleAccountAction(action) {
       if (error) throw error;
       accountStatus.email = '';
       accountStatus.userId = '';
+      resetArticleSession();
       accountStatus.figureAdmin = false;
       void refreshFigureEditorAccess();
       switchSpecimenAccount('');
       accountStatus.message = 'Sesión cerrada.';
     }
     if (action === 'access' && accountStatus.email) {
-      const {data,error} = await client.functions.invoke('conceder-acceso-drive',{body:{}});
-      if (error) throw error;
-      if (!data?.granted) throw new Error('Drive no confirmó el permiso');
+      if (!await prepareArticleAccess()) throw new Error('Drive no confirmó el permiso');
       accountStatus.message = 'Acceso de lectura concedido. Ya puedes abrir las copias en Drive.';
     }
   } catch {
@@ -1561,6 +1576,8 @@ function initializeAccount() {
       if (request !== accountRequest) return;
       const changed = !accountStatus.ready || email !== accountStatus.email;
       Object.assign(accountStatus,{ready:true,email,userId});
+      if (articleSession.userId!==userId) resetArticleSession(userId);
+      if (userId && !articleSession.ready && !articleSession.pending) void prepareArticleAccess();
       void refreshFigureEditorAccess();
       switchSpecimenAccount(userId || '');
       if (session && !email) accountStatus.message = 'No se pudo verificar el correo de Google. Vuelve a iniciar sesión.';
