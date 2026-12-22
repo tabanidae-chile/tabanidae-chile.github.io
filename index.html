@@ -1340,8 +1340,39 @@ const articleDialog = document.getElementById('article-access-dialog');
 articleDialog.querySelector('a[href="#/cuenta"]').addEventListener('click',() => articleDialog.close());
 
 let articleSession = {userId:'', links:new Map(), pending:null, ready:false};
+const articleCacheKey='tabanidae-drive-session-v2';
 function resetArticleSession(userId='') {
   articleSession={userId,links:new Map(),pending:null,ready:false,checked:false};
+  if(!userId) {
+    try { sessionStorage.removeItem(articleCacheKey); } catch {}
+    return;
+  }
+  try {
+    const cached=JSON.parse(sessionStorage.getItem(articleCacheKey)||'null');
+    if(!cached || cached.userId!==userId) {
+      sessionStorage.removeItem(articleCacheKey);
+      return;
+    }
+    const links=new Map();
+    for(const [id,url,hash] of cached.entries){
+      const publication=pubById[id];
+      if(!publication?.copiaDrive || !hash || hash!==publication.copiaDriveIdHash) continue;
+      const parsed=new URL(url);
+      if(parsed.origin==='https://drive.google.com' && /^\/file\/d\/[\w-]+\/view$/.test(parsed.pathname))
+        links.set(id,url);
+    }
+    if(links.size && links.size===cached.entries.length){
+      articleSession.links=links;
+      articleSession.ready=true;
+      articleSession.checked=true;
+    }
+  } catch {}
+}
+function saveArticleSession(current) {
+  try {
+    const entries=[...current.links].map(([id,url])=>[id,url,pubById[id]?.copiaDriveIdHash||'']);
+    sessionStorage.setItem(articleCacheKey,JSON.stringify({userId:current.userId,entries}));
+  } catch {}
 }
 function prepareArticleAccess(requestAccess=false) {
   const {userId,client}=accountStatus;
@@ -1392,6 +1423,7 @@ function prepareArticleAccess(requestAccess=false) {
       if(articleSession!==current || accountStatus.userId!==userId) return false;
       current.links=new Map(entries.filter(([,url])=>url));
       current.ready=true;
+      saveArticleSession(current);
       return true;
     } catch {
       return false;
@@ -1589,6 +1621,7 @@ function initializeAccount() {
         email = '';
       }
       if (request !== accountRequest) return;
+      if(session && !userId && accountStatus.userId && session.user?.id===accountStatus.userId) return;
       const changed = !accountStatus.ready || email !== accountStatus.email;
       Object.assign(accountStatus,{ready:true,email,userId});
       if (articleSession.userId!==userId) resetArticleSession(userId);
