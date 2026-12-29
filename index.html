@@ -2021,6 +2021,7 @@ a.secondary.read-article:hover{
 @media screen {
   :root {
     --hoja-menu: #b39a83;
+    --hoja-control: #e8d7bf;
     --hoja-marfil: #d3bda4;
     --hoja-salvia: #b7baa4;
     --hoja-ocre: #d4bc98;
@@ -2044,6 +2045,7 @@ a.secondary.read-article:hover{
   #app .alpha-nav .alpha-button.off,
   .bibliography-item .bib-actions .copy-apa:not(.doi-unavailable),
   .bibliography-item .bib-actions [data-copy-apa], .bibliography-item .copy-available,
+  .classification-tree summary > .pill,
   .morphology-figures .figure-card .figure-zoom, .key-figure-grid .figure-zoom,
   :is(.bib-subnav,.morphology-index) > a:not(.selected,.active,[aria-current]),
   .figure-viewer-controls button, .figure-viewer-close button, .article-access-close button, .key-compare-close button,
@@ -2069,21 +2071,28 @@ a.secondary.read-article:hover{
     background-size: 0 0, 0 0, cover;
   }
 
-  /* Marfil de la v122 en campos y botones de fondo claro, independiente del panel. */
+  /* Las pestañas comparten el papel de la cabecera y los controles usan marfil claro. */
+  .sitebar, :is(.catalog-modes,.tabs) > :is(a,button):not(.active,.selected,[aria-current],[aria-selected="true"]) {
+    --tono-hoja: var(--hoja-menu);
+  }
   :is(input,select,textarea,button,a,span):is(.input,[data-list-filter],.secondary,.btn-ghost,
       .copy-apa,.alpha-button,.alpha-all,.ref-evidence-link,.key-favorite,.key-terminal-link,
       .network-side-toggle,.historical-dialog-close,.species-cover-edit,[data-name-id],[data-show-name]),
   input:not([type]), input:is([type="text"],[type="search"],[type="date"],[type="email"]),
   select, textarea, .searchfield input, .hero-search, .hero-search input,
-  .morphology-index a, .bib-subnav a, .figure-viewer-controls button,
-  .figure-viewer-close, .article-access-close button, .chile-map-section, .chile-map-viewport, .chile-map-infopanel {
+  .morphology-index a, .figure-viewer-controls button,
+  .figure-viewer-close, .article-access-close button, .filter-check, .species-compare-close,
+  .classification-tree summary > .pill,
+  .morphology-figures .figure-card .figure-zoom, .key-figure-grid .figure-zoom {
+    --tono-hoja: var(--hoja-control);
+  }
+  .chile-map-section, .chile-map-viewport, .chile-map-infopanel {
     --tono-hoja: var(--hoja-marfil);
   }
   #app select:not([multiple]), dialog select:not([multiple]) {
     background-size: 14px 9px, 100% 100%, max(100%, 1050px) auto;
     background-position: right 12px center, center, 52% 47%;
   }
-  .sitebar { --tono-hoja: var(--hoja-menu); }
   .sitebar .brand small, .sitebar .nav a:not(:hover,.active,[aria-current="page"]) { color: #41483b; }
 
   /* Contorno y dos divisiones de igual grosor, también en pantallas estrechas. */
@@ -2184,6 +2193,12 @@ a.secondary.read-article:hover{
   .chile-map-section .chile-map-inset-bg { fill: transparent; }
   .chile-map-section :is(.chile-map-lat,.chile-map-inset-label,.chile-map-inset-foot) {
     fill: var(--sombra);
+  }
+  /* Las iniciales sin resultados conservan el papel y atenúan solo la tinta. */
+  #app .alpha-nav .alpha-button.off {
+    opacity: 1;
+    color: rgb(32 78 64 / 36%);
+    border-color: rgb(84 68 42 / 10%);
   }
   .alpha-nav :is(.alpha-button,.alpha-all).on {
     background: var(--bosque);
