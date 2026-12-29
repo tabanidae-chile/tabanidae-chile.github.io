@@ -2317,18 +2317,21 @@ a.secondary.read-article:hover{
   #app > .mainspace:has(> .pageheading:first-child > h1:first-child) { padding-top: 11px; }
   #morphology-abreviaturas { margin-top: 16px; }
 
+  #taxon-view { --inset-filtros: 16px; }
+  #taxon-view > .toolbar { padding-inline: var(--inset-filtros); }
   #taxon-view:has(> #species-index[hidden]) > .toolbar { margin-bottom: 0; }
   #species-index[hidden] + #list-count {
     margin: 0;
     padding-block: 10px;
-    justify-content: center;
+    padding-inline: calc(var(--inset-filtros) + 1px); /* borde del panel */
+    justify-content: flex-start;
   }
   #species-list > .tax-gallery-subfamily:first-child { margin-top: 0; }
 
   /* Marfil claro con la fibra del papel debajo de las tarjetas. */
   .tax-gallery-subfamily, .tax-gallery-genus {
     background-blend-mode: normal;
-    box-shadow: inset 0 0 0 100vmax rgb(255 254 249 / 84%);
+    box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 50%);
     background-position: center top;
     background-repeat: no-repeat, no-repeat, repeat-y;
   }
