@@ -1049,10 +1049,6 @@ select:not([multiple]){
 .network-search-results li+li,.network-links li+li{border-top:1px solid var(--line)}
 .network-search-results a{display:grid;gap:2px;padding:8px 0}
 .network-search-results a span{color:var(--muted)}
-.network-overview{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
-.network-overview h2{margin:3px 0 6px;color:var(--pine)}
-.network-overview p{margin:0}
-.network-overview .actions{margin:0}
 .network-legend{display:flex;gap:10px 20px;flex-wrap:wrap;margin:18px 0 8px;color:var(--muted);font-size:13px}
 .network-legend span{display:inline-flex;align-items:center;gap:7px}
 .network-legend i{width:22px;border-bottom:2px solid #38745c}
@@ -1108,7 +1104,6 @@ select:not([multiple]){
 .network-side-toggle--incoming{left:9px}.network-side-toggle--outgoing{right:9px}
 .network-side-toggle[aria-pressed="false"]{background:#e8eee8;color:#586052}
 .network-edge{stroke:#38745c;stroke-dasharray:none}.network-viewport marker path{fill:#38745c}
-.bib-network-action{margin:7px 0 9px}.bib-network-action .secondary{padding:6px 10px}
 .foot .container{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
 .foot nav{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap}
 .foot nav a{white-space:nowrap}
@@ -1978,7 +1973,61 @@ a.secondary.read-article:hover{
 <style id="species-list-views">
 #taxon-view .species-actions{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
 #taxon-view .species-actions .secondary{align-self:stretch;display:inline-flex;justify-content:center;align-items:center;min-height:41px;white-space:nowrap;flex:1 1 auto}
-#taxon-view .species-thumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:10px}
+/* La lista completa determina el ancho de las miniaturas en todos los órdenes. */
+#species-list{container:catalogo / inline-size}
+#species-list > *{--columns:2}
+/* Una columna adicional por cada tarjeta de 144px y su separación de 10px. */
+@container catalogo (min-width:452px){#species-list > *{--columns:3}}
+@container catalogo (min-width:606px){#species-list > *{--columns:4}}
+@container catalogo (min-width:760px){#species-list > *{--columns:5}}
+@container catalogo (min-width:914px){#species-list > *{--columns:6}}
+@container catalogo (min-width:1068px){#species-list > *{--columns:7}}
+
+#taxon-view .species-thumbnails, #taxon-view .tax-gallery-genus{
+ /* Reservar espacio para ambos marcos al calcular el ancho común. */
+ --card-width:min(calc((100cqi + 10px) / var(--columns) - 10px),
+                  calc((100cqi - 26px) / var(--columns) - 6px));
+}
+#taxon-view .species-thumbnails{
+ display:grid;
+ grid-template-columns:repeat(var(--columns),var(--card-width));
+ justify-content:center;
+ gap:10px;
+}
+#taxon-view .tax-gallery-card h4{min-height:3.15lh;margin:5px 5px 1px;align-items:center}
+#taxon-view .tax-gallery-card p{min-height:2lh;overflow-wrap:anywhere}
+@container catalogo (max-width:324px){
+ #taxon-view .tax-gallery-card h4{min-height:5.25lh}
+ #taxon-view .tax-gallery-card p{min-height:3lh}
+}
+
+#taxon-view:not(.species-rows) .tax-gallery-tribe{padding-inline:9px}
+#taxon-view:not(.species-rows) .tax-gallery-genus{
+ --tracks:min(var(--species-count),var(--columns));
+ width:calc(var(--tracks) * (var(--card-width) + 6px) - 6px + 12px);
+ padding:5px;
+}
+/* El ancho del género define la escala del título sin cambiar la altura de la fila. */
+#taxon-view:not(.species-rows) .tax-gallery-genus{container-type:inline-size}
+#taxon-view:not(.species-rows) .tax-gallery-genus>h4{
+ display:flex;
+ align-items:center;
+ gap:0.3em;
+ height:36px;
+ padding-inline:1px;
+ white-space:nowrap;
+ font-size:min(17px,8.6cqi);
+}
+#taxon-view .tax-gallery-genus>h4 span{font-size:0.67em}
+#taxon-view .tax-gallery-genus>h4::before{
+ width:1.18em;
+ height:1.02em;
+ margin:0;
+}
+#taxon-view .tax-gallery-genus .species-thumbnails{
+ grid-template-columns:repeat(var(--tracks),minmax(0,1fr));
+ column-gap:6px;
+}
 #taxon-view .species-thumbnails>.tax-gallery-card{width:auto;min-width:0}
 #taxon-view .species-thumbnails .tax-gallery-photo{height:auto;aspect-ratio:4/3}
 #taxon-view .species-thumbnails .tax-gallery-photo img{max-height:100%;object-fit:contain}
@@ -1987,7 +2036,7 @@ a.secondary.read-article:hover{
 @media(max-width:600px){
  #taxon-view .species-actions{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #taxon-view .species-actions .secondary{white-space:normal;padding:8px 5px;text-align:center;line-height:1.2}
- #taxon-view .species-thumbnails{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #taxon-view .species-thumbnails{gap:8px}
  #taxon-view .tax-gallery-card h4 a{min-width:0;overflow-wrap:anywhere}
 }
 </style>
@@ -2029,7 +2078,7 @@ a.secondary.read-article:hover{
   }
   body::before, #app .hero--refresh::after, #app .detail-hero--species::after,
   :is(.sitebar, .hero-search, .chile-map-section, .chile-map-viewport, .panel, .daily-species-card, .detail-hero:not(.detail-hero--species),
-      .infoblock, .toolbar, .alpha-nav, .card, .record, .litem, .tax-gallery-card,
+      .infoblock, .toolbar, .alpha-nav, .card, .record, .litem, .tax-gallery-card, .tax-gallery-subfamily, .tax-gallery-genus,
       .tree, .tree-leaf, .key-overview, .key-source, .key-choice, .refdetails,
       .tablebox, .asidebox, .about-stat, .about-feature, .about-hero-mark,
       .chile-map-infopanel, .chile-map-empty, .chile-map-disclaimer, .chile-map-current,
@@ -2072,6 +2121,38 @@ a.secondary.read-article:hover{
   }
 
   /* Las pestañas comparten el papel de la cabecera y los controles usan marfil claro. */
+  .tabs.catalog-modes {
+    gap: 7px;
+    border-bottom: 2px solid var(--bosque);
+    overflow: visible;
+  }
+  .tabs.catalog-modes > a { min-width: 0; overflow-wrap: anywhere; }
+  #app .tabs.catalog-modes > a[aria-current="page"] {
+    background: var(--bosque);
+    color: white;
+  }
+  #app .catalog-modes > a {
+    border: 1px solid #93846c;
+    border-bottom: 0;
+  }
+  #app .catalog-modes > a:is(.selected,[aria-current="page"],:hover) {
+    border-color: var(--bosque);
+  }
+  @media(max-width:650px) {
+    #app .catalog-modes:is(.morphology-stages,.bib-subnav,.tabs) > a { border-bottom-width: 1px; }
+    #app .tabs.catalog-modes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 6px;
+    }
+    #app .tabs.catalog-modes > a {
+      white-space: normal;
+      text-align: center;
+      border-radius: 6px;
+      font-size: 13px;
+      padding: 10px 6px;
+    }
+  }
   .sitebar, :is(.catalog-modes,.tabs) > :is(a,button):not(.active,.selected,[aria-current],[aria-selected="true"]) {
     --tono-hoja: var(--hoja-menu);
   }
@@ -2086,6 +2167,18 @@ a.secondary.read-article:hover{
   .morphology-figures .figure-card .figure-zoom, .key-figure-grid .figure-zoom {
     --tono-hoja: var(--hoja-control);
   }
+  .bibliography-item .refdetails { --tono-hoja: var(--hoja-control); }
+
+  /* El pigmento se aplica sobre el papel, sin atenuar los textos ni los enlaces. */
+  #app .tablebox.geo-table {
+    background-blend-mode: normal;
+    background-position: center top;
+    background-repeat: no-repeat, no-repeat, repeat-y;
+  }
+  .geo-table tbody { background-color: rgb(219 203 181 / 32%); }
+  .geo-table tbody td { border-bottom: 0; }
+  .geo-table tbody tr + tr td { border-top: 1px solid #927d62; }
+  .geo-table tbody tr:hover td { background-color: rgb(255 252 245 / 35%); }
   .chile-map-section, .chile-map-viewport, .chile-map-infopanel {
     --tono-hoja: var(--hoja-marfil);
   }
@@ -2216,6 +2309,28 @@ a.secondary.read-article:hover{
   }
   :is(.panel,.about-feature,.about-stat,.tax-gallery-card):hover {
     border-color: var(--bosque);
+  }
+}
+
+@media screen {
+  /* Los títulos de sección ya tienen 12px de margen propio. */
+  #app > .mainspace:has(> .pageheading:first-child > h1:first-child) { padding-top: 11px; }
+  #morphology-abreviaturas { margin-top: 16px; }
+
+  #taxon-view:has(> #species-index[hidden]) > .toolbar { margin-bottom: 0; }
+  #species-index[hidden] + #list-count {
+    margin: 0;
+    padding-block: 10px;
+    justify-content: center;
+  }
+  #species-list > .tax-gallery-subfamily:first-child { margin-top: 0; }
+
+  /* Marfil claro con la fibra del papel debajo de las tarjetas. */
+  .tax-gallery-subfamily, .tax-gallery-genus {
+    background-blend-mode: normal;
+    box-shadow: inset 0 0 0 100vmax rgb(255 254 249 / 84%);
+    background-position: center top;
+    background-repeat: no-repeat, no-repeat, repeat-y;
   }
 }
 </style>
@@ -3526,7 +3641,7 @@ const details = entries => `<dl class="data-list">${entries.filter(([, value]) =
 const heading = (title, summary, _eyebrow = '', crumbs = '') => `<header class="pageheading">${crumbs ? `<div class="crumb">${crumbs}</div>` : ''}
   <h1>${title}</h1>${summary ? `<p>${summary}</p>` : ''}</header>`;
 const section = (title, body, besideTitle = '') => `<section class="section"><div class="sect-head${besideTitle ? ' key-heading-with-ranks' : ''}"><h2>${escape(title)}</h2>${besideTitle}</div>${body}</section>`;
-const tabs = (options, value, icons = {}) => `<div class="tabs" aria-label="Vistas">${options.map(([id, label, url]) =>
+const tabs = (options, value, icons = {}) => `<div class="tabs catalog-modes" aria-label="Vistas">${options.map(([id, label, url]) =>
   `<a href="${url}"${id === value ? ' aria-current="page"' : ''}>${icons[id] || ''}${escape(label)}</a>`).join('')}</div>`;
 const pages = (row,format = escape) => [row.impresa && 'Impresa: ' + row.impresa, row.pdf && 'PDF: ' + row.pdf]
   .filter(Boolean).map(value => format(value)).join(' · ') || format(row.paginas);
@@ -3933,7 +4048,7 @@ function speciesResults(items) {
 }
 function taxonomicGallery(rows) {
   const groups = (items,key) => Object.entries(Object.groupBy(items,t => clean(t[key]) || 'Sin asignación')).sort(([a],[b])=>collator.compare(a,b));
-  return groups(rows,'subfamilia').map(([sub,subRows])=>`<section class="tax-gallery-subfamily"><h2><span>Subfamilia</span> ${escape(sub)} <small>${num(subRows.length)} especies</small></h2>${groups(subRows,'tribu').map(([tribe,tribeRows])=>`<div class="tax-gallery-tribe"><h3><span>Tribu</span> ${escape(tribe)}</h3><div class="tax-gallery-genera">${groups(tribeRows,'genero').map(([genus,genusRows])=>`<section class="tax-gallery-genus"><h4><span>Género</span> <em>${escape(genus)}</em></h4>${speciesResults(genusRows.sort((a,b)=>collator.compare(a.nombre,b.nombre)))}</section>`).join('')}</div></div>`).join('')}</section>`).join('');
+  return groups(rows,'subfamilia').map(([sub,subRows])=>`<section class="tax-gallery-subfamily"><h2><span>Subfamilia</span> ${escape(sub)} <small>${num(subRows.length)} especies</small></h2>${groups(subRows,'tribu').map(([tribe,tribeRows])=>`<div class="tax-gallery-tribe"><h3><span>Tribu</span> ${escape(tribe)}</h3><div class="tax-gallery-genera">${groups(tribeRows,'genero').map(([genus,genusRows])=>`<section class="tax-gallery-genus" style="--species-count:${genusRows.length}"><h4><span>Género</span> <em>${escape(genus)}</em></h4>${speciesResults(genusRows.sort((a,b)=>collator.compare(a.nombre,b.nombre)))}</section>`).join('')}</div></div>`).join('')}</section>`).join('');
 }
 function refreshSpecies() {
   const view = document.getElementById('taxon-view');
@@ -4532,7 +4647,7 @@ function getCitationNetwork() {
 
 const networkLabel = id => apaLabel(id) || clean(pubById[id].autores) || pubById[id].titulo || id;
 
-const networkUrl = id => href('bibliografia','red',id);
+const networkUrl = id => href('bibliografia',id,'citas');
 
 function searchNetwork(input) {
   const terms = norm(input.value).split(/\s+/).filter(Boolean);
@@ -4621,24 +4736,21 @@ function networkResults(id) {
     ${networkSides.outgoing ? list('Trabajos que cita',outgoing,'to') : ''}</div>`;
 }
 
-function citationNetworkView(id) {
-  const {start} = getCitationNetwork();
-  if (id && !Object.hasOwn(pubById,id)) return notFound();
-  id ||= start;
-  return heading('Red de citas bibliográficas','Explora las citas entre publicaciones del catálogo. Cada flecha apunta hacia el trabajo citado.','Bibliografía') +
-    bibliographyTabs('publicaciones') + `<div id="citation-network" data-publication="${escape(id)}">
+// Los enlaces antiguos a la red abren la misma pestaña de la publicación.
+function legacyNetworkView(id) {
+  id ||= getCitationNetwork().start;
+  return Object.hasOwn(pubById,id) ? publicationView(pubById[id],'citas') : notFound();
+}
+
+function citationNetworkPanel(id) {
+  return `<section id="citation-network" aria-label="Red de citas bibliográficas" data-publication="${escape(id)}">
       <div class="toolbar network-toolbar">
         <label class="network-search-label">Buscar publicación<span class="searchfield"><input type="search" id="network-search" placeholder="Autor, año o título" aria-controls="network-search-results"><button type="button" class="search-clear" data-search-clear aria-label="Borrar búsqueda" title="Borrar búsqueda">×</button></span></label>
       </div>
       <div id="network-search-results" class="network-search-results" hidden></div>
-      <div class="infoblock network-overview">
-        <div><p class="eyebrow">Publicación seleccionada</p><h2>${escape(networkLabel(id))}</h2>
-          <p>${escape(pubById[id].titulo)}</p></div>
-        <div class="actions">${anchor('Abrir ficha',href('bibliografia',id),'secondary')}
-          ${anchor('Ver citas documentales',href('bibliografia',id,'citas'),'secondary')}</div>
-      </div>
+      <p class="small muted">Cada flecha apunta al trabajo citado. Selecciona una publicación para centrar la red en ella.</p>
       <div id="network-results">${networkResults(id)}</div>
-    </div>`;
+    </section>`;
 }
 
 function centerNetworkViewport() {
@@ -4695,7 +4807,6 @@ function sourceCard(p) {
     <h3>${text(p.titulo)}</h3>
     <p><strong>${escape(p.autores) || 'Autoría no documentada'}</strong> · ${escape(p.anio) || 's. f.'}
       ${p.revista ? ' · ' + escape(p.revista) : ''}${volume}${pageRange}</p>
-    <div class="bib-network-action">${anchor('Ver red de citas →',networkUrl(p.id),'secondary')}</div>
     <details class="refdetails"><summary>Evidencias y especies asociadas</summary>
       <div class="ref-short-details">
         <div><strong>Evidencias registradas:</strong> ${evLink}</div>
@@ -4875,8 +4986,7 @@ function publicationView(p, panel) {
     body = figs.length ? mountFigures('pub-figures-' + p.id,figs,{search:'Figura, estructura, nombre o código'}) :
       empty('La matriz no registra figuras para esta publicación.');
   } else if (current === 'citas') {
-    body = `<div class="actions">${anchor('Explorar en la red de citas →',networkUrl(p.id),'secondary')}</div>` +
-      notice('Las citas de la auditoría incluyen el detalle del hallazgo. Los vínculos adicionales proceden del campo «Citado en» del inventario bibliográfico.');
+    body = citationNetworkPanel(p.id) + notice('Las citas de la auditoría incluyen el detalle del hallazgo. Los vínculos adicionales proceden del campo «Citado en» del inventario bibliográfico.');
     body += section('Referencias citadas · ' + num(citations.length),
       citations.length ? mountList('citations-' + p.id, citations, recordCard, { pageSize: 12 }) : empty('Sin citas salientes registradas en la matriz.'));
     body += section('Referencias que citan este trabajo · ' + num(incoming.length),
@@ -5031,7 +5141,6 @@ function morphologyGlossary() {
   }
   const rows = [...terms.values()].sort((a,b) => collator.compare(a.code,b.code) || collator.compare(a.meaning,b.meaning));
   return `<section class="section morphology-glossary" id="morphology-abreviaturas" tabindex="-1" data-glossary-open="${route?.[1] === 'abreviaturas'}">
-    <div class="sect-head"><h2>Índice de estructuras</h2></div>
     ${mountList('morphology-glossary',rows.map(term => ({
       ...term,busqueda:[term.code,term.meaning,...term.regions,term.code.replace(/[^\p{L}\p{N}]/gu,'')].join(' '),
     })),term => `<tr><td><strong>${escape(term.code)}</strong></td><td>${escape(term.meaning)}</td>
@@ -6118,7 +6227,8 @@ function getRoute() {
 function render({ focus = false } = {}) {
   const restoredScroll = scrollPositions.get(location.hash);
   const nextRoute = getRoute();
-  if (nextRoute[0] !== 'bibliografia' || nextRoute[1] !== 'red') {
+  const inNetwork = nextRoute[0] === 'bibliografia' && (nextRoute[2] === 'citas' || nextRoute[1] === 'red');
+  if (!inNetwork) {
     networkSides.incoming = true;
     networkSides.outgoing = true;
   }
@@ -6140,7 +6250,7 @@ function render({ focus = false } = {}) {
     nombre: () => evidenceById[id]?.hoja === 'tratamientos' ? evidenceView(evidenceById[id]) : notFound(),
     'nombre-historico': () => id === 'c2507c9e8069022d' ? excludedDetail(db.excluidos.find(row => row.id === 'EXC-033')) : historicalNamesById[id] ? historicalNameDetail(historicalNamesById[id]) : notFound(),
     revision: () => evidenceById[id]?.hoja === 'incidencias' ? evidenceView(evidenceById[id]) : notFound(),
-    bibliografia: () => !id ? bibliographyList() : id === 'red' ? citationNetworkView(panel) :
+    bibliografia: () => !id ? bibliographyList() : id === 'red' ? legacyNetworkView(panel) :
       id === 'copias' && accountEnabled ? driveCopiesView(panel) :
       id === 'autores' ? authorsView() :
       id === 'observaciones' ? globalEvidence(false,true) :
@@ -6158,7 +6268,7 @@ function render({ focus = false } = {}) {
   refreshSpecies();
   paintSpecimenSync();
   if (page === 'bibliografia' && id === 'copias' && accountEnabled) refreshDriveCopies();
-  if (page === 'bibliografia' && id === 'red') centerNetworkViewport();
+  if (inNetwork) centerNetworkViewport();
   if (page === 'inicio') {
     document.getElementById('hero-map').append(document.getElementById('hero-map-template').content.cloneNode(true));
     app.querySelector('.hero').append(document.getElementById('hero-waves-template').content.cloneNode(true));
@@ -6173,6 +6283,14 @@ function render({ focus = false } = {}) {
   if (focus) {
     window.scrollTo({top:restoredScroll ?? 0,behavior:'instant'});
     app.focus({ preventScroll:true });
+  }
+  if (inNetwork && restoredScroll === undefined) {
+    const tabs = app.querySelector('.tabs');
+    if (tabs) {
+      const bar = document.querySelector('.sitebar');
+      const offset = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+      window.scrollBy({top:tabs.getBoundingClientRect().top - offset - 12,behavior:'instant'});
+    }
   }
   if (focus && restoredScroll === undefined && page === 'claves' && keyState.path.length) focusKeyStep();
   if (focus && page === 'claves' && !id && activeSpecimen()) {
@@ -6815,7 +6933,7 @@ app.addEventListener('click', event => {
     handleAccountAction(accountAction.dataset.accountAction);
     return;
   }
-  const node = event.target.closest('.network-node');
+  const node = event.target.closest('.network-node, .network-links .secondary');
   if (node && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
     scrollPositions.set(node.getAttribute('href'),window.scrollY);
   }
